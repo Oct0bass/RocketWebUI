@@ -1,0 +1,7 @@
+{
+    "files": ["index.ts"],
+    "compilerOptions": {
+        "outFile": "static/index.js",
+        "target": "es2015"
+    }
+}

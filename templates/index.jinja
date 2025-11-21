@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="uft-8">
+		<title>Rocket Web UI</title>
+		<link rel="icon" type="image/png" href="/static/favicon.png">
+		<script src="/static/index.js"></script>
+		<style>
+			:root {
+				background-color: #303030;
+				color: lightgray;
+				font-family: sans-serif;
+			}
+			#button-container {
+				display: flex;
+				flex-flow: row wrap;
+			}
+			#button-container button {
+				font-size: larger;
+				padding-right: 2em;
+				margin: 1em;
+				min-height: 2em;
+			}
+			#button-container button svg {
+				width: 1.5em;
+				height: 1.5em;
+				align-self: center;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="button-container">
+			{% for id, valve in valves.items() %}
+			<button class="valve" id="{{ id }}">
+				<svg class="status" fill="{{ 'red' if valve.normally_open else 'grey' }}">
+					<circle cx="50%" cy="50%" r="50%"/>
+				</svg>
+				<span class="valve-name">{{ valve.name }}</span>
+			</button>	
+			{% endfor %}
+		</div>
+		<script>
+			const VALVES = {
+				{% for id, valve in valves.items() %}
+				{{ id }}: new ValveButton(document.getElementById("{{ id }}")),
+				{% endfor %}
+			};
+			const UPDATE_INTERVAL = 1000; //In milliseconds
+			function poll() {
+				fetch("/valves").then(response => response.json()).then(data => {
+					for (valve in data) {
+						VALVES[valve].update(data[valve]);
+					}
+				}).catch(console.error)
+				.finally(() => setTimeout(poll, UPDATE_INTERVAL));
+			}
+			poll();
+		</script>
+	</body>
+</html>
